@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111126">
+  <meta name="description" content="A colorful, untimed space exploration quiz. Take ten small steps into a very big universe.">
+  <title>Astra - The Space Exploration Quiz</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23111126'/%3E%3Cg fill='none' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M20 20c-5-7-14-4-14 3 0 9 12 15 22 9 11-7 7-22-3-27' stroke='%23c3adff'/%3E%3Cpath d='M20 20c5 7 14 4 14-3 0-9-12-15-22-9C1 15 5 30 15 35' stroke='%23d2f98a'/%3E%3Cpath d='m17 22 6-4' stroke='%23f7f5ff' stroke-width='4'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.5' fill='%23d2f98a'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      color: #f7f5ff;
+      background: #111126;
+      font-synthesis: none;
+      --ink: #25243b;
+      --muted: #656276;
+      --paper: #faf8f3;
+      --lime: #d2f98a;
+      --lilac: #c3adff;
+      --line: #dfdce5;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 280px; }
+    button, input { font: inherit; }
+    button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    svg { display: block; flex-shrink: 0; }
+    :focus-visible { outline: 3px solid #7550ba; outline-offset: 5px; }
+    .site-header :focus-visible, .skip-link:focus-visible { outline-color: var(--lime); }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 700px;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 83% 18%, #30234c66, transparent 47%),
+        radial-gradient(circle at 8% 23%, #f8f4ff77 1px, transparent 1.5px),
+        radial-gradient(circle at 42% 9%, #f8f4ff66 1px, transparent 1.5px),
+        radial-gradient(circle at 96% 58%, #f8f4ff66 1px, transparent 1.5px),
+        radial-gradient(circle at 5% 84%, #f8f4ff55 1px, transparent 1.5px),
+        radial-gradient(circle at 63% 45%, #f8f4ff44 1px, transparent 1.5px);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      z-index: 5;
+      padding: 12px 18px;
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--lime);
+      transform: translateY(-180%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .site-header, main, .site-footer { width: min(1060px, calc(100% - 64px)); margin-inline: auto; }
+    .site-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 27px; }
+    .wordmark { display: flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 800; letter-spacing: -1.5px; }
+    .wordmark span { color: var(--lime); }
+    .header-right { display: flex; align-items: center; gap: 28px; }
+    .header-note, .eyebrow, .question-count, .category, .results-eyebrow, .art-caption {
+      font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.6px;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+    .header-note { color: #b6b1c9; font-size: 10px; }
+    .briefing-button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 9px 14px; border: 1px solid #585269; border-radius: 9px; color: #f2eefb; background: transparent; font-size: 13px; font-weight: 600; }
+    .intro { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 36px; padding-block: 29px 35px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; color: var(--lime); }
+    .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+    h1 { margin: 0; font-size: clamp(44px, 5.2vw, 65px); font-weight: 800; line-height: 1.06; letter-spacing: -2.8px; }
+    h1 span { color: var(--lilac); }
+    .intro-description { max-width: 430px; margin: 17px 0 20px; color: #bfb9d0; font-size: 15px; line-height: 1.75; }
+    .mission-facts { display: flex; flex-wrap: wrap; gap: 13px 22px; padding: 0; margin: 0; list-style: none; }
+    .mission-facts li { display: flex; align-items: center; gap: 7px; color: #e2ddec; font-size: 12px; }
+    .mission-facts svg { width: 15px; height: 15px; color: var(--lilac); }
+    .space-art { position: relative; }
+    .space-art > svg { width: 100%; height: auto; overflow: visible; }
+    .art-caption { position: absolute; right: 12px; bottom: 1px; color: #c1b6d2; font-size: 9px; letter-spacing: 2px; }
+
+    .quiz-card { color-scheme: light; padding: 30px 36px 28px; border: 1px solid #ffffff99; border-radius: 22px; color: var(--ink); background: var(--paper); box-shadow: 0 24px 70px #00000028; }
+    .quiz-topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .question-count { margin: 0; color: #5c5670; }
+    .score-pill { display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 9px 15px; border-radius: 24px; color: #45402e; background: #eeecd9; font-size: 18px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .score-pill svg { width: 20px; height: 20px; color: #6d5931; }
+    .progress-track { display: flex; gap: 7px; margin: 18px 0 27px; }
+    .progress-track span { flex: 1; height: 5px; border-radius: 5px; background: #e6e1eb; }
+    .progress-track .is-current { background: #b79bdd; }
+    .progress-track .is-complete { background: #6b4a9e; }
+    .category { display: inline-block; margin: 0 0 13px; padding: 5px 9px; border-radius: 5px; color: #654789; background: #eee7f6; font-size: 10px; letter-spacing: 1.1px; }
+    fieldset { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
+    legend { width: 100%; padding: 0; }
+    h2 { margin: 0; font-size: clamp(23px, 2.5vw, 29px); line-height: 1.3; font-weight: 750; letter-spacing: -0.75px; text-wrap: pretty; }
+    .answer-hint { margin: 9px 0 21px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .option { display: flex; align-items: center; gap: 13px; min-height: 69px; padding: 13px 17px; border: 1.5px solid #d5d0df; border-radius: 11px; background: #fffdfa; cursor: pointer; }
+    .option-letter { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 1px solid #dfdae7; border-radius: 7px; color: #6d657d; background: #f3eff7; font-family: Consolas, monospace; font-size: 12px; font-weight: 600; }
+    .option-copy { flex: 1; overflow-wrap: anywhere; }
+    .option-text { font-size: 15px; font-weight: 600; }
+    .option-state { display: block; margin-top: 3px; font-size: 11px; font-weight: 650; }
+    .option input { width: 20px; height: 20px; flex-shrink: 0; margin: 0; accent-color: #6b4a9e; cursor: pointer; }
+    .option.is-selected { border-color: #7754a5; background: #f0e9fa; }
+    .option.is-selected .option-letter { border-color: #7754a5; color: #fff; background: #7754a5; }
+    .option:has(input:focus-visible) { outline: 3px solid #7550ba; outline-offset: 3px; }
+    .option.is-correct { border-color: #507539; color: #2f4d24; background: #edf4e5; }
+    .option.is-incorrect { border-color: #aa4854; color: #852f3b; background: #faebed; }
+    .option.is-correct .option-letter { border-color: #507539; color: #fff; background: #507539; }
+    .option.is-incorrect .option-letter { border-color: #aa4854; color: #fff; background: #aa4854; }
+    fieldset:disabled .option, fieldset:disabled input { cursor: default; }
+    .option input:disabled { opacity: 1; }
+    .feedback { display: flex; align-items: flex-start; gap: 11px; padding: 16px; margin-top: 18px; border: 1px solid #c9d8bd; border-radius: 10px; color: #304b29; background: #edf4e5; }
+    .feedback.is-incorrect { border-color: #e2bbc2; color: #852f3b; background: #faebed; }
+    .feedback-symbol { display: grid; place-items: center; width: 23px; height: 23px; flex-shrink: 0; border: 1px solid currentColor; border-radius: 50%; font-size: 14px; font-weight: 700; }
+    .feedback h3 { margin: 0 0 5px; font-size: 14px; }
+    .feedback p { margin: 0; font-size: 13px; line-height: 1.65; }
+    .feedback.is-animated { animation: feedback-reveal 200ms var(--ease-out); }
+    .feedback.is-animated .feedback-symbol { animation: correct-feedback 200ms var(--ease-out); }
+    .feedback.is-animated.is-incorrect .feedback-symbol { animation: incorrect-feedback 200ms var(--ease-in-out); }
+
+    @keyframes feedback-reveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes correct-feedback {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes incorrect-feedback {
+      0%, 100% { transform: translateX(0); }
+      33% { transform: translateX(-3px); }
+      66% { transform: translateX(3px); }
+    }
+
+    @keyframes feedback-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .quiz-actions { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 21px; margin-top: 24px; border-top: 1px solid var(--line); }
+    .encouragement { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .encouragement svg { color: #7550a4; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 47px; padding: 13px 21px; border: 1px solid #29253f; border-radius: 9px; color: #fff; background: #29253f; font-size: 13px; font-weight: 650; line-height: 1.5; text-decoration: none; transition: transform 150ms var(--ease-out); }
+    .button:disabled { border-color: #dedbe4; color: #696374; background: #e9e5ed; }
+    .button:active:not(:disabled):not(:focus-visible), .briefing-button:active:not(:focus-visible) { transform: scale(0.98); }
+    .button:focus-visible { transition: none; }
+    .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 24px 28px; color: #aaa3bf; font-size: 11px; line-height: 1.7; }
+    .site-footer p { margin: 0; }
+    .footer-signoff { display: flex; align-items: center; gap: 7px; }
+    .footer-signoff svg { color: var(--lime); }
+
+    .results-overview { display: flex; align-items: center; justify-content: center; gap: 32px; padding: 17px 12px 25px; }
+    .result-orbit { display: grid; place-items: center; width: 154px; height: 154px; flex-shrink: 0; padding: 8px; border-radius: 50%; background: conic-gradient(#7653a6 var(--score-angle, 0deg), #e5dfed 0); }
+    .result-orbit-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; background: var(--paper); }
+    .result-number { font-size: 54px; font-weight: 800; line-height: 1.1; letter-spacing: -3px; }
+    .result-total { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .results-eyebrow { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; color: #5e447c; }
+    .results-copy { max-width: 470px; }
+    .results-copy h2 { font-size: 32px; }
+    .results-copy > p:last-child { margin: 11px 0 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .results-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 25px; text-align: center; }
+    .result-stat { padding: 17px 8px; border: 1px solid var(--line); border-radius: 11px; background: #fffdfa; }
+    .result-stat dt { color: var(--muted); font-size: 12px; }
+    .result-stat dd { margin: 5px 0 0; font-size: 27px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .stat-correct dd { color: #3e642b; }
+    .stat-incorrect dd { color: #8d3442; }
+    .stat-accuracy dd { color: #654789; }
+    .results-actions { display: flex; justify-content: center; }
+    .answer-review { margin-top: 28px; border-top: 1px solid var(--line); }
+    .answer-review summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 17px 3px; font-size: 14px; font-weight: 650; cursor: pointer; list-style: none; }
+    .answer-review summary::-webkit-details-marker { display: none; }
+    .answer-review summary::after { content: "+"; color: #6b4a9e; font-size: 22px; font-weight: 400; }
+    .answer-review[open] summary::after { content: "-"; }
+    .review-list { display: grid; gap: 12px; padding: 0; margin: 4px 0 0; list-style: none; }
+    .review-item { padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: #fffdfa; }
+    .review-item h3 { margin: 8px 0; font-size: 15px; line-height: 1.6; }
+    .review-item p { margin: 6px 0 0; color: #5e586d; font-size: 13px; line-height: 1.7; }
+    .review-item .review-answer { color: var(--ink); font-weight: 600; }
+    .review-label { color: #3e642b; font-size: 11px; font-weight: 750; }
+    .review-label.is-incorrect { color: #8d3442; }
+
+    dialog { width: min(460px, calc(100% - 32px)); max-height: calc(100% - 48px); padding: 30px; border: 1px solid #ddd6e8; border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 24px 90px #0006; color-scheme: light; }
+    dialog::backdrop { background: #0c0b21c9; }
+    dialog h2 { font-size: 26px; }
+    .dialog-lead { color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .briefing-list { display: grid; gap: 13px; padding-left: 21px; margin-block: 23px; font-size: 14px; line-height: 1.7; }
+    .briefing-list li::marker { color: #704b9d; font-weight: 700; }
+    .keyboard-tip { padding: 14px; border-radius: 10px; color: #58466f; background: #eee7f6; font-size: 12px; line-height: 1.8; }
+    .dialog-actions { margin-top: 24px; }
+    .dialog-actions .button { width: 100%; }
+    .no-script { padding: 16px; font-size: 15px; line-height: 1.8; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .briefing-button:hover { border-color: #c3adff; background: #ffffff08; }
+      .option:hover { border-color: #9982b6; background: #f5f0fa; }
+      fieldset:disabled .option:hover { background: #fffdfa; border-color: #d5d0df; }
+      fieldset:disabled .option.is-correct:hover { border-color: #507539; background: #edf4e5; }
+      fieldset:disabled .option.is-incorrect:hover { border-color: #aa4854; background: #faebed; }
+      .button:not(:disabled):hover { background: #45345f; }
+      .answer-review summary:hover { color: #6b4a9e; }
+    }
+
+    @media (max-width: 760px) {
+      .site-header, main, .site-footer { width: calc(100% - 40px); }
+      .header-note { display: none; }
+      .intro { gap: 12px; grid-template-columns: 1.15fr 0.85fr; padding-block: 24px 30px; }
+      h1 { font-size: 48px; }
+      .intro-description { font-size: 14px; }
+      .mission-facts { gap: 12px; }
+      .space-art { margin-right: -15px; }
+      .art-caption { display: none; }
+      .quiz-card { padding: 25px; }
+      .encouragement { max-width: 210px; }
+      .option { padding-inline: 12px; gap: 9px; }
+    }
+
+    @media (max-width: 540px) {
+      .site-header, main, .site-footer { width: calc(100% - 32px); }
+      .site-header { padding-block: 20px; }
+      .wordmark { font-size: 27px; }
+      .wordmark > svg { width: 33px; height: 33px; }
+      .briefing-button { padding-inline: 10px; font-size: 12px; }
+      .intro { grid-template-columns: 1fr; gap: 0; padding-block: 21px 24px; }
+      .eyebrow { font-size: 10px; letter-spacing: 1.4px; }
+      h1 { font-size: clamp(43px, 10vw, 54px); letter-spacing: -2.3px; }
+      h1 br { display: none; }
+      .intro-description { max-width: 350px; margin-block: 14px 18px; }
+      .space-art { width: min(270px, 82%); margin: 9px auto -6px; }
+      .quiz-card { padding: 22px 18px; border-radius: 17px; }
+      .question-count { font-size: 10px; letter-spacing: 1px; }
+      .score-pill { padding: 8px 11px; font-size: 16px; }
+      .score-pill svg { width: 18px; height: 18px; }
+      .progress-track { gap: 5px; margin-block: 17px 23px; }
+      h2 { font-size: 23px; }
+      .options-grid { grid-template-columns: 1fr; gap: 9px; }
+      .option { min-height: 61px; padding: 12px; gap: 12px; }
+      .quiz-actions { flex-direction: column-reverse; gap: 14px; margin-top: 21px; padding-top: 19px; }
+      .quiz-actions .button { width: 100%; }
+      .encouragement { max-width: none; text-align: center; font-size: 11px; }
+      .site-footer { flex-direction: column; gap: 4px; padding-block: 22px; text-align: center; font-size: 10px; }
+      .results-overview { flex-direction: column; gap: 23px; padding-inline: 0; text-align: center; }
+      .results-eyebrow { justify-content: center; }
+      .results-copy h2 { font-size: 27px; }
+      .results-stats { gap: 8px; }
+      .result-stat dt { font-size: 11px; }
+      .result-stat dd { font-size: 24px; }
+      .results-actions .button { width: 100%; }
+      .feedback { padding: 13px; }
+      dialog { padding: 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+      .feedback.is-animated { animation: feedback-fade 150ms linear !important; }
+      .button:active:not(:disabled):not(:focus-visible), .briefing-button:active:not(:focus-visible) { transform: none; }
+    }
+
+    @media (forced-colors: active) {
+      .option.is-selected, .option.is-correct, .option.is-incorrect { outline: 2px solid Highlight; }
+      .progress-track span { border: 1px solid CanvasText; }
+      .progress-track .is-complete { background: Highlight; forced-color-adjust: none; }
+      .result-orbit { border: 3px solid CanvasText; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#quiz">Skip to quiz</a>
+  <header class="site-header">
+    <div class="wordmark" aria-label="Astra">
+      <svg width="38" height="38" viewBox="0 0 40 40" fill="none" role="img" aria-label="Milky Way galaxy" focusable="false">
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path d="M20 20c-5-7-14-4-14 3 0 9 12 15 22 9 11-7 7-22-3-27" stroke="#c3adff"/>
+          <path d="M20 20c5 7 14 4 14-3 0-9-12-15-22-9C1 15 5 30 15 35" stroke="#d2f98a"/>
+          <path d="m17 22 6-4" stroke="#f7f5ff" stroke-width="4"/>
+        </g>
+        <circle cx="20" cy="20" r="2.5" fill="#d2f98a"/>
+        <circle cx="5" cy="5" r="1.2" fill="#c3adff"/>
+        <circle cx="35" cy="35" r="1.2" fill="#d2f98a"/>
+      </svg>
+      <div>astra<span>.</span></div>
+    </div>
+    <div class="header-right">
+      <span class="header-note">For the endlessly curious</span>
+      <button id="briefing-open" class="briefing-button" type="button" aria-haspopup="dialog" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.7c0 1.8-2.5 2-2.5 3.8M12 16v1"/></svg>
+        Mission briefing
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">The space exploration quiz</p>
+        <h1 id="page-title">Stay curious.<br> Go <span>beyond.</span></h1>
+        <p class="intro-description">A big universe. Ten little questions. Discover what you know about the worlds beyond our own.</p>
+        <ul class="mission-facts" aria-label="Quiz information">
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="3" width="12" height="14" rx="2"/><path d="M7 7h6M7 10h6M7 13h3"/></svg>10 questions</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg>No time limit</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 2 2.4 4.8 5.3.8-3.8 3.8.9 5.3-4.8-2.5-4.8 2.5.9-5.3L2.3 7.6l5.3-.8Z"/></svg>Just for fun</li>
+        </ul>
+      </div>
+
+      <div class="space-art" aria-hidden="true">
+        <svg viewBox="0 0 480 290" fill="none" focusable="false">
+          <defs>
+            <linearGradient id="planet-gradient" x1="221" y1="75" x2="351" y2="234" gradientUnits="userSpaceOnUse"><stop stop-color="#dfcbff"/><stop offset=".58" stop-color="#b497e9"/><stop offset="1" stop-color="#7853aa"/></linearGradient>
+            <linearGradient id="small-planet-gradient" x1="95" y1="33" x2="142" y2="77" gradientUnits="userSpaceOnUse"><stop stop-color="#e0ffa6"/><stop offset="1" stop-color="#91bd63"/></linearGradient>
+            <linearGradient id="flame-gradient" x1="105" y1="180" x2="105" y2="231" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd88b"/><stop offset="1" stop-color="#f6a778" stop-opacity="0"/></linearGradient>
+            <clipPath id="planet-clip"><circle cx="288" cy="153" r="82"/></clipPath>
+          </defs>
+          <ellipse cx="274" cy="162" rx="175" ry="98" transform="rotate(-24 274 162)" stroke="#756389" stroke-opacity=".5" stroke-dasharray="3 8"/>
+          <path d="M43 149c-1-32 19-64 44-79M369 252c26-3 52-14 64-29" stroke="#81708f" stroke-dasharray="3 7"/>
+          <circle cx="118" cy="54" r="25" fill="url(#small-planet-gradient)"/>
+          <path d="M100 42c8 2 11 8 13 13s9 9 22 8M108 31c0 9 17 10 18 18" stroke="#769e52" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="288" cy="153" rx="160" ry="38" transform="rotate(-24 288 153)" stroke="#d9c3fb" stroke-width="17"/>
+          <ellipse cx="288" cy="153" rx="160" ry="38" transform="rotate(-24 288 153)" stroke="#f2e4ff" stroke-opacity=".6" stroke-width="3"/>
+          <circle cx="288" cy="153" r="82" fill="url(#planet-gradient)"/>
+          <g clip-path="url(#planet-clip)" stroke="#f4e9ff" stroke-opacity=".21" stroke-width="13">
+            <path d="M201 121c45 12 105 0 149-29M206 152c57 13 111-2 159-30M216 181c63 11 107-1 155-27M232 208c45 6 94-6 133-30"/>
+          </g>
+          <path d="M128 153a160 38 0 0 0 320 0" transform="rotate(-24 288 153)" stroke="#d9c3fb" stroke-width="17"/>
+          <path d="M128 153a160 38 0 0 0 320 0" transform="rotate(-24 288 153)" stroke="#f2e4ff" stroke-opacity=".6" stroke-width="3"/>
+          <g transform="rotate(29 111 160)">
+            <path d="M99 181c-4 17 2 33 12 48 10-15 16-31 12-48" fill="url(#flame-gradient)"/>
+            <path d="m94 153-15 19v21l20-11M128 153l15 19v21l-20-11" fill="#f3a185"/>
+            <path d="M94 181v-42c0-22 17-40 17-40s17 18 17 40v42Z" fill="#faf6ec"/>
+            <path d="M96 125c5-15 15-26 15-26s10 11 15 26Z" fill="#f3a185"/>
+            <path d="M99 183h24" stroke="#b3a5cb" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="111" cy="147" r="10" fill="#282441" stroke="#c8b7e0" stroke-width="3"/>
+            <path d="m107 144 5-3" stroke="#f7f2ff" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g fill="#f8d98b">
+            <path d="m390 44 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z"/>
+            <path d="m182 28 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+            <path d="m190 232 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>
+          </g>
+          <g fill="#c8b6e7"><circle cx="54" cy="107" r="2"/><circle cx="226" cy="55" r="2"/><circle cx="451" cy="107" r="2"/><circle cx="338" cy="28" r="1.5"/><circle cx="430" cy="252" r="1.5"/><circle cx="60" cy="237" r="1.5"/></g>
+          <circle cx="408" cy="218" r="9" fill="#f2a88f"/>
+          <path d="m403 215 5-2" stroke="#ffd6bc" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="art-caption">A little wonder goes a long way</span>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz-card" aria-label="Space exploration quiz" tabindex="-1">
+      <noscript><p class="no-script">Your mission needs JavaScript. Enable it and reload to play this ten-question quiz. Everything runs in this one file; no account or internet connection is needed.</p></noscript>
+      <div id="quiz-view" hidden>
+        <div class="quiz-topline">
+          <p id="question-count" class="question-count"></p>
+          <p class="score-pill">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 2 2.4 4.8 5.3.8-3.8 3.8.9 5.3-4.8-2.5-4.8 2.5.9-5.3L2.3 7.6l5.3-.8Z"/></svg>
+            <span id="score">0 correct</span>
+          </p>
+        </div>
+        <progress id="quiz-progress" class="sr-only" max="10" value="0" aria-label="Questions answered">0 of 10</progress>
+        <div id="progress-track" class="progress-track" aria-hidden="true"></div>
+        <p id="category" class="category"></p>
+        <form id="quiz-form">
+          <fieldset id="answer-fieldset" aria-describedby="answer-hint">
+            <legend><h2 id="question-title" tabindex="-1"></h2></legend>
+            <p id="answer-hint" class="answer-hint">Pick one answer. A new discovery is just a guess away.</p>
+            <div id="options" class="options-grid"></div>
+          </fieldset>
+          <section id="feedback" class="feedback" aria-labelledby="feedback-title" hidden>
+            <span id="feedback-symbol" class="feedback-symbol" aria-hidden="true"></span>
+            <div><h3 id="feedback-title"></h3><p id="feedback-explanation"></p></div>
+          </section>
+          <div class="quiz-actions">
+            <p class="encouragement">
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 13c0-2-2-2.4-2-5a5 5 0 0 1 10 0c0 2.6-2 3-2 5M7 14h6M8 17h4M10 0v1M1 8h1M18 8h1"/></svg>
+              <span id="encouragement">No rush. Even rockets need a moment.</span>
+            </p>
+            <button id="answer-button" class="button" type="submit" disabled>
+              <span id="answer-button-label">Check answer</span>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <section id="results-view" aria-labelledby="results-title" hidden>
+        <div class="results-overview">
+          <div id="result-orbit" class="result-orbit">
+            <div class="result-orbit-inner"><span id="result-number" class="result-number"></span><span id="result-total" class="result-total"></span></div>
+          </div>
+          <div class="results-copy">
+            <p class="results-eyebrow"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 2 2.4 4.8 5.3.8-3.8 3.8.9 5.3-4.8-2.5-4.8 2.5.9-5.3L2.3 7.6l5.3-.8Z"/></svg>Mission complete</p>
+            <h2 id="results-title" tabindex="-1"></h2>
+            <p id="results-description"></p>
+          </div>
+        </div>
+        <dl class="results-stats" aria-label="Quiz results summary">
+          <div class="result-stat stat-correct"><dt>Correct</dt><dd id="results-correct">0</dd></div>
+          <div class="result-stat stat-incorrect"><dt>Incorrect</dt><dd id="results-incorrect">0</dd></div>
+          <div class="result-stat stat-accuracy"><dt>Accuracy</dt><dd id="results-accuracy">0%</dd></div>
+        </dl>
+        <div class="results-actions">
+          <button id="restart-button" class="button" type="button">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8a7 7 0 1 1 0 5M3 3v5h5"/></svg>
+            Explore again
+          </button>
+        </div>
+        <details id="answer-review" class="answer-review">
+          <summary>Review your 10-question flight log</summary>
+          <ol id="review-list" class="review-list"></ol>
+        </details>
+      </section>
+    </section>
+    <p id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made for curious humans. And future astronauts.</p>
+    <p class="footer-signoff"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 1 2.2 6.8L19 10l-6.8 2.2L10 19l-2.2-6.8L1 10l6.8-2.2Z"/></svg>One universe. Endless possibilities.</p>
+  </footer>
+
+  <dialog id="briefing-dialog" aria-labelledby="briefing-title">
+    <p class="category">Before you lift off</p>
+    <h2 id="briefing-title">Your mission, explorer.</h2>
+    <p class="dialog-lead">Ten questions. One very big universe. Here's your flight plan:</p>
+    <ol class="briefing-list">
+      <li>Choose one answer, then select <strong>Check answer</strong>.</li>
+      <li>Discover the science behind every answer, right or wrong.</li>
+      <li>Finish all ten to see your score and review your flight log.</li>
+    </ol>
+    <p class="keyboard-tip"><strong>Keyboard explorer?</strong> Use Tab to move between controls, arrow keys to choose an answer, and Space to select. Activate buttons with Enter or Space. Press Escape to close this briefing.</p>
+    <p class="dialog-lead">No timer, no sign-up, no pressure. Feedback respects your reduced-motion setting. Your answers stay in this tab and reset when you reload.</p>
+    <form method="dialog" class="dialog-actions"><button class="button" autofocus>Got it. Let's explore.</button></form>
+  </dialog>
+
+  <template id="option-template">
+    <label class="option">
+      <span class="option-letter" aria-hidden="true"></span>
+      <span class="option-copy"><span class="option-text"></span><span class="option-state" hidden></span></span>
+      <input type="radio" name="answer" required>
+    </label>
+  </template>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const questions = [
+        {
+          category: "Our cosmic neighborhood",
+          question: "Which planet is known as the Red Planet?",
+          options: ["Venus", "Mars", "Jupiter", "Neptune"],
+          correct: 1,
+          explanation: "Iron minerals in the Martian soil rust, giving the surface its signature reddish color."
+        },
+        {
+          category: "One giant leap",
+          question: "Which mission first landed humans on the Moon?",
+          options: ["Apollo 8", "Voyager 1", "Apollo 11", "Gemini 4"],
+          correct: 2,
+          explanation: "On July 20, 1969, Apollo 11 astronauts Neil Armstrong and Buzz Aldrin landed on the Moon while Michael Collins orbited above."
+        },
+        {
+          category: "The science of space",
+          question: "What keeps the planets in orbit around the Sun?",
+          options: ["Solar wind", "Gravity", "Magnetism", "Moonlight"],
+          correct: 1,
+          explanation: "The Sun's gravity pulls the planets inward while their forward motion keeps them traveling along their orbits."
+        },
+        {
+          category: "Firsts in flight",
+          question: "What was the first human-made satellite to orbit Earth?",
+          options: ["Hubble", "Explorer 1", "Sputnik 1", "Vostok 1"],
+          correct: 2,
+          explanation: "Launched on October 4, 1957, Sputnik 1 was a small metal sphere whose radio beeps marked the start of the Space Age."
+        },
+        {
+          category: "Rings and things",
+          question: "Which planet is famous for its spectacular icy rings?",
+          options: ["Mars", "Saturn", "Mercury", "Venus"],
+          correct: 1,
+          explanation: "Saturn's bright rings consist mostly of water-ice particles, ranging from tiny grains to enormous chunks."
+        },
+        {
+          category: "Cosmic distances",
+          question: "What does a light-year measure?",
+          options: ["A star's brightness", "A planet's age", "The length of a day", "Distance"],
+          correct: 3,
+          explanation: "A light-year is the distance light travels in one year: about 9.46 trillion kilometers. It measures distance, not time!"
+        },
+        {
+          category: "Robot explorers",
+          question: "Which rover landed on Mars in 2021 to search for signs of ancient microbial life?",
+          options: ["Curiosity", "Perseverance", "Spirit", "Sojourner"],
+          correct: 1,
+          explanation: "Perseverance landed in Jezero Crater in February 2021. It studies rocks and collects samples that could hold clues to ancient life."
+        },
+        {
+          category: "Home in the cosmos",
+          question: "Which galaxy is home to our solar system?",
+          options: ["Andromeda", "Whirlpool", "Milky Way", "Sombrero"],
+          correct: 2,
+          explanation: "We live in the Milky Way, a barred spiral galaxy. Our solar system sits in a small feature called the Orion Spur."
+        },
+        {
+          category: "Human spaceflight",
+          question: "Who became the first person to travel into space?",
+          options: ["Yuri Gagarin", "Neil Armstrong", "Sally Ride", "John Glenn"],
+          correct: 0,
+          explanation: "Yuri Gagarin orbited Earth aboard Vostok 1 on April 12, 1961. His historic flight lasted about 108 minutes."
+        },
+        {
+          category: "Beyond the solar wind",
+          question: "Which spacecraft was the first to enter interstellar space?",
+          options: ["New Horizons", "Cassini", "Juno", "Voyager 1"],
+          correct: 3,
+          explanation: "Voyager 1 crossed the heliopause in 2012, entering the space beyond the Sun's solar-wind bubble. Launched in 1977, it is humanity's most distant spacecraft."
+        }
+      ];
+
+      const quizView = document.getElementById("quiz-view");
+      const resultsView = document.getElementById("results-view");
+      const form = document.getElementById("quiz-form");
+      const fieldset = document.getElementById("answer-fieldset");
+      const questionTitle = document.getElementById("question-title");
+      const options = document.getElementById("options");
+      const optionTemplate = document.getElementById("option-template");
+      const questionCount = document.getElementById("question-count");
+      const scoreLabel = document.getElementById("score");
+      const progress = document.getElementById("quiz-progress");
+      const progressTrack = document.getElementById("progress-track");
+      const feedback = document.getElementById("feedback");
+      const feedbackTitle = document.getElementById("feedback-title");
+      const feedbackExplanation = document.getElementById("feedback-explanation");
+      const feedbackSymbol = document.getElementById("feedback-symbol");
+      const answerButton = document.getElementById("answer-button");
+      const answerButtonLabel = document.getElementById("answer-button-label");
+      const encouragement = document.getElementById("encouragement");
+      const liveStatus = document.getElementById("live-status");
+      const review = document.getElementById("answer-review");
+      const reviewList = document.getElementById("review-list");
+      const briefingButton = document.getElementById("briefing-open");
+      const briefingDialog = document.getElementById("briefing-dialog");
+
+      let questionIndex = 0;
+      let phase = "answering";
+      let answers = [];
+
+      questions.forEach(() => progressTrack.append(document.createElement("span")));
+      progress.max = questions.length;
+
+      function getScore() {
+        return answers.filter((answer, index) => answer === questions[index].correct).length;
+      }
+
+      function updateProgress() {
+        progress.value = answers.length;
+        progress.textContent = `${answers.length} of ${questions.length}`;
+        scoreLabel.textContent = `${getScore()} correct`;
+        Array.from(progressTrack.children).forEach((segment, index) => {
+          segment.classList.toggle("is-complete", index < answers.length);
+          segment.classList.toggle("is-current", index === questionIndex && index >= answers.length);
+        });
+      }
+
+      function renderQuestion(moveFocus) {
+        const question = questions[questionIndex];
+        phase = "answering";
+        fieldset.disabled = false;
+        resultsView.hidden = true;
+        quizView.hidden = false;
+        feedback.hidden = true;
+        feedback.classList.remove("is-animated");
+        feedbackTitle.textContent = "";
+        feedbackExplanation.textContent = "";
+        answerButton.disabled = true;
+        answerButtonLabel.textContent = "Check answer";
+        encouragement.textContent = "No rush. Even rockets need a moment.";
+        questionCount.textContent = `Question ${String(questionIndex + 1).padStart(2, "0")} of ${questions.length}`;
+        document.getElementById("category").textContent = question.category;
+        questionTitle.textContent = question.question;
+        options.replaceChildren();
+
+        question.options.forEach((text, index) => {
+          const option = optionTemplate.content.firstElementChild.cloneNode(true);
+          option.querySelector(".option-letter").textContent = String.fromCharCode(65 + index);
+          option.querySelector(".option-text").textContent = text;
+          option.querySelector("input").value = String(index);
+          options.append(option);
+        });
+
+        updateProgress();
+        if (moveFocus) questionTitle.focus();
+      }
+
+      function checkAnswer() {
+        const selected = form.querySelector('input[name="answer"]:checked');
+        if (!selected) {
+          liveStatus.textContent = "Choose one answer before checking it.";
+          options.querySelector("input").focus();
+          return;
+        }
+
+        const answer = Number(selected.value);
+        const question = questions[questionIndex];
+        const isCorrect = answer === question.correct;
+        answers.push(answer);
+        phase = "feedback";
+        fieldset.disabled = true;
+
+        Array.from(options.children).forEach((option, index) => {
+          const state = option.querySelector(".option-state");
+          option.classList.remove("is-selected");
+          if (index === question.correct) {
+            option.classList.add("is-correct");
+            state.textContent = index === answer ? "Your answer - correct" : "Correct answer";
+            state.hidden = false;
+          } else if (index === answer) {
+            option.classList.add("is-incorrect");
+            state.textContent = "Your answer - incorrect";
+            state.hidden = false;
+          }
+        });
+
+        feedback.classList.toggle("is-incorrect", !isCorrect);
+        feedbackSymbol.textContent = isCorrect ? "\u2713" : "\u00d7";
+        feedbackTitle.textContent = isCorrect ? "That's a stellar answer!" : "Not quite. A new discovery!";
+        feedbackExplanation.textContent = `Correct answer: ${question.options[question.correct]}. ${question.explanation}`;
+        feedback.hidden = false;
+        answerButtonLabel.textContent = questionIndex === questions.length - 1 ? "See my results" : "Next question";
+        encouragement.textContent = "Every discovery takes you a little further.";
+        updateProgress();
+        liveStatus.textContent = `${isCorrect ? "Correct!" : "Incorrect."} ${feedbackExplanation.textContent} You have ${getScore()} correct out of ${answers.length} answered.`;
+        answerButton.focus();
+      }
+
+      function showResults() {
+        phase = "results";
+        quizView.hidden = true;
+        resultsView.hidden = false;
+        const score = getScore();
+        const resultsTitle = document.getElementById("results-title");
+        document.getElementById("result-number").textContent = String(score);
+        document.getElementById("result-total").textContent = `out of ${questions.length} correct`;
+        document.getElementById("results-correct").textContent = String(score);
+        document.getElementById("results-incorrect").textContent = String(questions.length - score);
+        document.getElementById("results-accuracy").textContent = `${Math.round(score / questions.length * 100)}%`;
+        document.getElementById("result-orbit").style.setProperty("--score-angle", `${score / questions.length * 360}deg`);
+        resultsTitle.textContent = score >= 8 ? "You're a cosmic natural." : score >= 5 ? "A true space explorer." : "Your journey is just beginning.";
+        document.getElementById("results-description").textContent = `You answered ${score} of ${questions.length} questions correctly. ${score === questions.length ? "A perfect mission! Keep that brilliant curiosity going." : "Every question is a new discovery. Keep looking up - there's a whole universe left to explore."}`;
+        reviewList.replaceChildren();
+
+        questions.forEach((question, index) => {
+          const isCorrect = answers[index] === question.correct;
+          const item = document.createElement("li");
+          item.className = "review-item";
+          const label = document.createElement("span");
+          label.className = `review-label${isCorrect ? "" : " is-incorrect"}`;
+          label.textContent = isCorrect ? "CORRECT" : "INCORRECT";
+          const heading = document.createElement("h3");
+          heading.textContent = `${index + 1}. ${question.question}`;
+          const answer = document.createElement("p");
+          answer.className = "review-answer";
+          answer.textContent = `Your answer: ${question.options[answers[index]]}.${isCorrect ? "" : ` Correct answer: ${question.options[question.correct]}.`}`;
+          const explanation = document.createElement("p");
+          explanation.textContent = question.explanation;
+          item.append(label, heading, answer, explanation);
+          reviewList.append(item);
+        });
+
+        liveStatus.textContent = `Mission complete. You answered ${score} out of ${questions.length} correctly. Review your flight log or choose Explore again to restart.`;
+        resultsTitle.focus();
+      }
+
+      form.addEventListener("change", (event) => {
+        if (phase !== "answering" || !event.target.matches('input[name="answer"]')) return;
+        Array.from(options.children).forEach((option) => {
+          option.classList.toggle("is-selected", option.querySelector("input").checked);
+        });
+        answerButton.disabled = false;
+      });
+
+      answerButton.addEventListener("click", (event) => {
+        if (phase === "answering") {
+          feedback.classList.toggle("is-animated", event.detail > 0);
+        }
+      });
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (phase === "answering") {
+          checkAnswer();
+        } else if (phase === "feedback") {
+          if (questionIndex === questions.length - 1) {
+            showResults();
+          } else {
+            questionIndex += 1;
+            liveStatus.textContent = "";
+            renderQuestion(true);
+          }
+        }
+      });
+
+      document.getElementById("restart-button").addEventListener("click", () => {
+        questionIndex = 0;
+        answers = [];
+        review.open = false;
+        reviewList.replaceChildren();
+        liveStatus.textContent = "New mission started. Your score has been reset.";
+        renderQuestion(true);
+      });
+
+      briefingButton.hidden = false;
+      briefingButton.addEventListener("click", () => briefingDialog.showModal());
+      renderQuestion(false);
+    })();
+  </script>
+</body>
+</html>
